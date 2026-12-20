@@ -324,7 +324,7 @@ main{overflow-x:clip}
 
 /* ---------- experience ---------- */
 .job{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);gap:var(--s-5) var(--s-7);padding-block:var(--s-7);border-top:1px solid var(--line-2)}
-.job:first-child{border-top:0;padding-top:0}
+.job:first-of-type{border-top:0;padding-top:0}
 .job-when{color:var(--text-2);font-size:var(--t-sm);line-height:1.5}
 .job-when b{display:block;color:var(--ink);font-size:var(--t-base);font-weight:600}
 .job-main{display:grid;gap:var(--s-4);align-content:start;min-width:0}
@@ -332,6 +332,63 @@ main{overflow-x:clip}
 .org{margin:-6px 0 0;font-weight:600;font-size:var(--t-lg);color:var(--accent-ink)}
 .job-side{min-width:0}
 .job-side .sim{aspect-ratio:16/10;min-height:0}
+/* ---------- experience timeline ---------- */
+.tl-axis{position:relative;z-index:5;margin:0 0 var(--s-7);padding:var(--s-3) var(--s-4) var(--s-2);border-radius:var(--r-lg);background:color-mix(in srgb, var(--panel) 70%, var(--bg));border:1px solid var(--line-2)}
+@media (min-width:900px) and (min-height:760px){.tl-axis{position:sticky;top:88px}}
+.tl-rows{display:grid;gap:4px}
+.tl-row{display:grid;grid-template-columns:9.5em minmax(0,1fr);align-items:center;gap:var(--s-3);min-height:36px;padding:0 10px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);font:600 var(--t-sm)/1.2 var(--f-body);text-align:left;cursor:pointer;transition:background-color .25s,color .25s}
+.tl-row:hover,.tl-row.is-hot{background:rgba(246,248,231,.06);color:var(--ink)}
+.tl-row[aria-current="true"]{color:var(--ink)}
+.tl-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tl-track{position:relative;height:12px;border-radius:var(--r-pill);background:rgba(246,248,231,.07)}
+.tl-bar{position:absolute;top:0;bottom:0;min-width:12px;border-radius:var(--r-pill);background:var(--line-2);transition:background-color .3s,box-shadow .3s}
+.tl-row:hover .tl-bar,.tl-row.is-hot .tl-bar{background:var(--text-2)}
+.tl-row[aria-current="true"] .tl-bar{background:var(--accent);box-shadow:0 0 0 4px rgba(191,214,178,.18)}
+.tl-ticks{position:relative;height:24px;margin:0 10px 0 calc(9.5em + var(--s-3) + 10px);font-size:.75rem;color:var(--text-2)}
+.tl-tick{position:absolute;top:8px;transform:translateX(-50%);white-space:nowrap}
+.tl-tick::before{content:"";position:absolute;left:50%;top:-7px;width:1px;height:5px;background:var(--line-2)}
+.tl-tick.first{transform:none}.tl-tick.first::before{left:0}
+.tl-tick.last{transform:translateX(-100%)}.tl-tick.last::before{left:100%}
+.tl-now{color:var(--accent);font-weight:700}
+.xp-tl{position:relative;padding-left:36px}
+.xp-tl::before,.tl-fill{content:"";position:absolute;left:9px;top:8px;bottom:0;width:2px;border-radius:2px;background:var(--line-2)}
+.tl-fill{background:var(--accent);transform-origin:50% 0}
+.xp-tl .job{position:relative}
+.tl-node{position:absolute;left:-33px;top:calc(var(--s-7) + 3px);width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--text-2),0 0 0 4px var(--bg);transition:background-color .3s,box-shadow .3s}
+.job:first-of-type .tl-node{top:3px}
+.job.is-active .tl-node,.job.is-hot .tl-node{background:var(--accent);box-shadow:inset 0 0 0 2px var(--accent),0 0 0 4px var(--bg),0 0 0 9px rgba(191,214,178,.22)}
+.job-main h3{transition:color .4s}
+.job.is-flash .job-main h3{animation:tl-flash 1.6s var(--ease)}
+@keyframes tl-flash{0%,35%{color:var(--accent)}100%{color:var(--ink)}}
+.job-wide{grid-column:2/-1;min-width:0}
+
+/* solar monitor: board shrink and block diagram */
+.shrink{margin:0;display:grid;gap:var(--s-2)}
+.shrink svg{display:block;width:100%;max-width:320px;height:auto}
+.shrink .old{fill:none;stroke:var(--text-2);stroke-width:.8;stroke-dasharray:3 2.5}
+.shrink .new{fill:rgba(191,214,178,.18);stroke:var(--accent);stroke-width:1.2}
+.shrink text{font:700 6.5px var(--f-body);fill:var(--ink)}
+.shrink text.dim{font-weight:500;font-size:5.5px;fill:var(--text-2)}
+.shrink figcaption{font-size:var(--t-sm);color:var(--text-2)}
+.shrink figcaption b{font-family:var(--f-display);font-size:var(--t-xl);color:var(--ink)}
+.board{position:relative;margin:0;aspect-ratio:100/64;border-radius:var(--r-md);overflow:hidden;container-type:inline-size;background:radial-gradient(120% 90% at 30% 20%,#2E4A3A,#203328 70%);box-shadow:inset 0 0 0 1px rgba(191,214,178,.28)}
+.board-traces{position:absolute;inset:0;width:100%;height:100%}
+.board-traces path{fill:none;stroke:rgba(191,214,178,.32);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:stroke .25s}
+.board-traces path.is-on{stroke:var(--accent);stroke-width:4}
+.blk{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;border:0;border-radius:8px;background:var(--panel);box-shadow:inset 0 0 0 1.5px rgba(246,248,231,.22);color:var(--ink);font:700 clamp(.72rem,2.1cqi,1rem)/1.1 var(--f-body);text-align:center;cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
+.blk small{font-weight:500;font-size:.8em;color:var(--text-2)}
+.blk:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.blk:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.blk.is-link{box-shadow:inset 0 0 0 2px var(--accent)}
+.blk.is-on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.blk.is-on small{color:var(--on-accent)}
+.blk-v b{writing-mode:vertical-rl;transform:rotate(180deg)}
+.blk-mcu{background:#22272B}
+.keepout{position:absolute;z-index:1;pointer-events:none;border-radius:0 8px 8px 0;background:repeating-linear-gradient(-45deg,rgba(246,248,231,.18) 0 3px,transparent 3px 9px)}
+@container (max-width:520px){.blk small{display:none}}
+.board-info{margin:var(--s-3) 0 0;min-height:3em;max-width:70ch;font-size:var(--t-sm);line-height:1.5;color:var(--text-2)}
+@media (max-width:1000px){.job-wide{grid-column:1/-1}}
+@media (max-width:640px){.xp-tl{padding-left:28px}.xp-tl::before,.tl-fill{left:6px}.tl-node{left:-28px}.tl-row{grid-template-columns:7.2em minmax(0,1fr);gap:var(--s-2);padding:0 6px}.tl-ticks{margin-left:calc(7.2em + var(--s-2) + 6px);margin-right:6px}.tl-axis{padding-inline:var(--s-2)}}
 .stat{display:grid;gap:var(--s-2);padding:var(--s-6);border-radius:var(--r-lg);background:color-mix(in srgb, var(--tea) 16%, var(--bg));border:1px solid rgba(191,214,178,.35)}
 .stat b{font-family:var(--f-display);font-weight:800;font-size:clamp(4rem,8vw,7rem);line-height:.85;letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums}
 .stat span{color:var(--ink);max-width:28ch}
@@ -788,10 +845,90 @@ main{overflow-x:clip}
 
   <!-- ======== EXPERIENCE ======== -->
   <section class="section wrap" id="experience" aria-labelledby="exp-h">
-    <div class="section-head"><h2 class="h2" id="exp-h">Experience</h2></div>
-    <div class="jobs">
-      <article class="job">
-        <div class="job-when" data-reveal><b>May – Aug 2026</b>Houston, TX</div>
+    <div class="section-head">
+      <h2 class="h2" id="exp-h">Experience</h2>
+      <p>Pick a bar to jump to that role.</p>
+    </div>
+
+    <div class="tl-axis" data-reveal>
+      <div class="tl-rows" role="group" aria-label="Experience timeline">
+        <button class="tl-row" type="button" data-job="job-solar" data-start="2026-12" data-end="now" aria-label="Solar Battery Monitor PCB at CMC Tech, December 2026 to present">
+          <span class="tl-name">Solar monitor PCB</span>
+          <span class="tl-track"><span class="tl-bar" style="left:94%;width:4%"></span></span>
+        </button>
+        <button class="tl-row" type="button" data-job="job-cmc" data-start="2026-05" data-end="2026-08" aria-label="Embedded vision intern at CMC Tech, May to August 2026">
+          <span class="tl-name">Vision intern</span>
+          <span class="tl-track"><span class="tl-bar" style="left:53%;width:24%"></span></span>
+        </button>
+        <button class="tl-row" type="button" data-job="job-peer" data-start="2025-08" data-end="now" aria-label="Peer teacher for ENGR 102, August 2025 to present">
+          <span class="tl-name">Peer teacher</span>
+          <span class="tl-track"><span class="tl-bar" style="left:0;width:98%"></span></span>
+        </button>
+      </div>
+      <div class="tl-ticks" aria-hidden="true"></div>
+    </div>
+
+    <div class="xp-tl">
+      <span class="tl-fill" aria-hidden="true"></span>
+
+      <article class="job" id="job-solar">
+        <div class="job-when" data-reveal><span class="tl-node" aria-hidden="true"></span><b>Dec 2026 – Present</b>PCB design project</div>
+        <div class="job-main" data-reveal="children">
+          <h3>Solar Battery Monitor PCB</h3>
+          <p class="org">CMC Tech Inc.</p>
+          <ul class="points">
+            <li>Designed the first schematic (rev B): an ESP32-S3 monitor for a solar battery system that measures <mark class="hl">3 current channels</mark> with an INA3221 and shunt resistors, with an MP1584 5&nbsp;V buck regulator, two MOSFET load switches and screw-terminal power I/O.</li>
+            <li>Set the requirements and made the trade-offs across revisions D to G: added wired Ethernet (W5500) and <mark class="hl">shrank the board 44%</mark>, from 120&nbsp;×&nbsp;96 to 100&nbsp;×&nbsp;64&nbsp;mm, accepting a warmer thermal margin to keep the parts list unchanged.</li>
+            <li>Designed the rev G expansion headers: broke out <mark class="hl">20 spare ESP32 pins</mark> on two 2×6 headers with UART, GPIO, reset, 5&nbsp;V, 3.3&nbsp;V and ground, behind 15 series protection resistors, and left off the boot-strapping pins.</li>
+            <li>Edited the schematic and synced it to the PCB, reworked the layout to make room, and hand-routed every new trace on a crowded 2-layer board around the antenna keep-out. Cleared the ERC errors and fixed most DRC errors myself.</li>
+            <li>Added the company logo and silkscreen artwork to the board.</li>
+          </ul>
+          <p class="credit">Built with another intern, with parts allocated by my supervisor. Used AI-assisted layout, design review and DRC debugging.</p>
+        </div>
+        <div class="job-side p-side" data-reveal>
+          <figure class="shrink">
+            <svg viewBox="0 0 124 100" role="img" aria-label="Board outlines drawn to scale: the earlier 120 by 96 millimetre board and the current 100 by 64 millimetre board, which is 44 percent smaller.">
+              <rect class="old" x="2" y="2" width="120" height="96" rx="3"/>
+              <rect class="new" x="2" y="2" width="100" height="64" rx="3"/>
+              <text x="52" y="38" text-anchor="middle">100 × 64 mm</text>
+              <text class="dim" x="62" y="88" text-anchor="middle">earlier 120 × 96 mm</text>
+            </svg>
+            <figcaption><b>44%</b> less board area, same parts list</figcaption>
+          </figure>
+          <div class="metrics">
+            <div class="metric"><b><span class="count" data-to="3">3</span></b><span>current channels</span></div>
+            <div class="metric"><b><span class="count" data-to="20">20</span></b><span>spare pins broken out</span></div>
+            <div class="metric"><b>2</b><span>copper layers</span></div>
+          </div>
+          <ul class="tools" aria-label="Tools"><li>KiCad 10</li><li>ESP32-S3</li><li>INA3221</li><li>W5500 Ethernet</li><li>MP1584 buck</li><li>2-layer PCB</li></ul>
+        </div>
+        <div class="job-wide" data-reveal>
+          <figure class="board" id="board" role="group" aria-label="Block diagram of the solar battery monitor board. Pick a block to see what it does.">
+            <svg class="board-traces" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+              <path data-a="term" data-b="buck" d="M8 11.5H30"/>
+              <path data-a="term" data-b="ina" d="M8 32H30"/>
+              <path data-a="term" data-b="sw" d="M8 52.5H30"/>
+              <path data-a="buck" data-b="esp" d="M30 11.5H53V30"/>
+              <path data-a="ina" data-b="esp" d="M30 32H59"/>
+              <path data-a="sw" data-b="esp" d="M30 52.5H53V34"/>
+              <path data-a="eth" data-b="esp" d="M59 17H88"/>
+              <path data-a="hdr" data-b="esp" d="M59 43.5H88"/>
+            </svg>
+            <span class="keepout" aria-hidden="true" style="left:62%;top:20.3%;width:9%;height:59.4%"></span>
+            <button class="blk blk-v" type="button" data-id="term" style="left:2%;top:7.8%;width:12%;height:84.4%" data-desc="Screw terminals for the board's power inputs and outputs."><b>Terminals</b></button>
+            <button class="blk" type="button" data-id="buck" style="left:20%;top:7.8%;width:20%;height:20.3%" data-desc="MP1584 buck regulator that makes the board's 5 V rail."><b>MP1584</b><small>5 V buck</small></button>
+            <button class="blk" type="button" data-id="ina" style="left:20%;top:39%;width:20%;height:21.9%" data-desc="INA3221 current monitor: three channels read through shunt resistors and reported to the ESP32-S3 over I2C."><b>INA3221</b><small>3 current channels</small></button>
+            <button class="blk" type="button" data-id="sw" style="left:20%;top:71.9%;width:20%;height:20.3%" data-desc="Two MOSFET load switches for turning outputs on and off."><b>Load switches</b><small>2 MOSFETs</small></button>
+            <button class="blk blk-mcu" type="button" data-id="esp" style="left:47%;top:20.3%;width:24%;height:59.4%" data-desc="ESP32-S3: the controller. It reads the current monitor, switches the loads and handles networking. The hatched strip marks the antenna keep-out, where no copper can go."><b>ESP32-S3</b><small>controller</small></button>
+            <button class="blk" type="button" data-id="eth" style="left:78%;top:7.8%;width:20%;height:25%" data-desc="W5500 wired Ethernet, added in a later revision. It talks to the ESP32-S3 over SPI."><b>W5500</b><small>Ethernet</small></button>
+            <button class="blk blk-new" type="button" data-id="hdr" style="left:78%;top:43.8%;width:20%;height:48.4%" data-desc="Rev G expansion headers: two 2×6 headers that break out 20 spare ESP32 pins (UART, GPIO and reset) plus 5 V, 3.3 V and ground, each signal behind a series protection resistor."><b>Headers</b><small>rev G · 2 × 2×6</small></button>
+          </figure>
+          <p class="board-info" aria-live="polite">Block diagram of the board, not the real layout. Pick a block to see what it does.</p>
+        </div>
+      </article>
+
+      <article class="job" id="job-cmc">
+        <div class="job-when" data-reveal><span class="tl-node" aria-hidden="true"></span><b>May – Aug 2026</b>Houston, TX</div>
         <div class="job-main" data-reveal="children">
           <h3>Embedded Vision Engineering Intern</h3>
           <p class="org">CMC Tech Inc.</p>
@@ -812,8 +949,8 @@ main{overflow-x:clip}
           </div>
         </div>
       </article>
-      <article class="job">
-        <div class="job-when" data-reveal><b>Aug 2025 – Present</b>College Station, TX</div>
+      <article class="job" id="job-peer">
+        <div class="job-when" data-reveal><span class="tl-node" aria-hidden="true"></span><b>Aug 2025 – Present</b>College Station, TX</div>
         <div class="job-main" data-reveal="children">
           <h3>Peer Teacher, ENGR 102</h3>
           <p class="org">Texas A&amp;M Engineering &amp; Academic Affairs</p>
@@ -1377,6 +1514,87 @@ function motion(){
   new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (p) p.kill(); p = buildPulse(); syncPulse(); }, 200); }).observe(document.querySelector('.chain'));
   new IntersectionObserver(es => { chainVis = es[0].isIntersecting; syncPulse(); }).observe(document.querySelector('.chain'));
 }
+
+/* ---------- experience timeline ---------- */
+(() => {
+  const axis = document.querySelector('.tl-axis'), tl = document.querySelector('.xp-tl');
+  if (!axis || !tl) return;
+  const rows = [...axis.querySelectorAll('.tl-row')], jobs = [...tl.querySelectorAll('.job')];
+
+  // place each bar on a month scale that ends just after today, so "Present" roles keep growing
+  const month = s => { const [y, mo] = s.split('-').map(Number); return y*12 + mo - 1; };
+  const now = new Date(), nowM = now.getFullYear()*12 + now.getMonth() + now.getDate()/31;
+  const endOf = r => r.dataset.end === 'now' ? nowM : month(r.dataset.end) + 1;
+  const t0 = Math.min(...rows.map(r => month(r.dataset.start))), t1 = Math.max(...rows.map(endOf)) + .35;
+  const pct = v => (v - t0) / (t1 - t0) * 100;
+  rows.forEach(r => {
+    const bar = r.querySelector('.tl-bar'), a = month(r.dataset.start), b = endOf(r);
+    bar.style.left = pct(a) + '%'; bar.style.width = (pct(b) - pct(a)) + '%';
+  });
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const label = v => `${MON[v % 12]} ${Math.floor(v / 12)}`;
+  // month labels every January and July, dropped where they would crowd the first label or "Now" on a narrow axis
+  const ticksEl = axis.querySelector('.tl-ticks');
+  const drawTicks = () => {
+    const gap = 78 / Math.max(1, ticksEl.clientWidth) * 100;
+    let ticks = `<span class="tl-tick first" style="left:0">${label(t0)}</span>`, lastP = 0;
+    for (let v = t0 + 1; v < t1; v++) if (v % 6 === 0 && pct(v) - lastP >= gap && pct(nowM) - pct(v) >= gap) { ticks += `<span class="tl-tick" style="left:${pct(v)}%">${label(v)}</span>`; lastP = pct(v); }
+    ticksEl.innerHTML = ticks + `<span class="tl-tick tl-now last" style="left:${pct(nowM)}%">Now</span>`;
+  };
+  drawTicks(); new ResizeObserver(drawTicks).observe(ticksEl);
+
+  // the role you're reading lights up its bar; hovering either side highlights the other
+  const setActive = j => {
+    jobs.forEach(x => x.classList.toggle('is-active', x === j));
+    rows.forEach(r => r.setAttribute('aria-current', String(r.dataset.job === j.id)));
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setActive(e.target); }), {rootMargin:'-35% 0px -55% 0px'});
+  jobs.forEach(j => io.observe(j));
+  const jump = j => {
+    const off = 96 + (getComputedStyle(axis).position === 'sticky' ? axis.offsetHeight + 16 : 0);
+    if (lenis) lenis.scrollTo(j, {offset:-off, duration:1.2});
+    else scrollTo({top: j.getBoundingClientRect().top + scrollY - off, behavior:'smooth'});
+    j.classList.remove('is-flash'); void j.offsetWidth; j.classList.add('is-flash');
+  };
+  rows.forEach(r => {
+    const j = document.getElementById(r.dataset.job); if (!j) return;
+    r.addEventListener('click', () => jump(j));
+    r.addEventListener('pointerenter', () => j.classList.add('is-hot'));
+    r.addEventListener('pointerleave', () => j.classList.remove('is-hot'));
+    j.addEventListener('pointerenter', () => r.classList.add('is-hot'));
+    j.addEventListener('pointerleave', () => r.classList.remove('is-hot'));
+  });
+
+  if (ANIM) {
+    // the rail fills as you read down the section; the board outline shrinks to its current size once
+    G.fromTo(tl.querySelector('.tl-fill'), {scaleY:0}, {scaleY:1, ease:'none', scrollTrigger:{trigger:tl, start:'top 60%', end:'bottom 60%', scrub:true}});
+    const shrink = document.querySelector('.shrink');
+    if (shrink) G.from(shrink.querySelector('.new'), {attr:{width:120, height:96}, duration:1.4, ease:'power3.inOut', scrollTrigger:{trigger:shrink, start:'top 85%', once:true}});
+  }
+
+  // solar monitor block diagram: pick a block to light it and its connections, and read what it does
+  const board = document.getElementById('board');
+  if (board) {
+    const blks = [...board.querySelectorAll('.blk')], paths = [...board.querySelectorAll('.board-traces path')];
+    const info = board.parentElement.querySelector('.board-info'), hint = info.textContent;
+    let sel = null;
+    const show = id => {
+      const linked = new Set();
+      paths.forEach(p => { const on = !!id && (p.dataset.a === id || p.dataset.b === id); p.classList.toggle('is-on', on); if (on) { linked.add(p.dataset.a); linked.add(p.dataset.b); } });
+      blks.forEach(b => {
+        const on = b.dataset.id === id;
+        b.classList.toggle('is-on', on); b.classList.toggle('is-link', !on && linked.has(b.dataset.id)); b.setAttribute('aria-pressed', String(on));
+      });
+      const b = blks.find(x => x.dataset.id === id); info.textContent = b ? b.dataset.desc : hint;
+    };
+    blks.forEach(b => {
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { sel = sel === b.dataset.id ? null : b.dataset.id; show(sel); });
+      b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(b.dataset.id); });
+      b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') show(sel); });
+    });
+  }
+})();
 
 /* ================= Simulation panels ================= */
 function stage(canvas, frame, opts = {}){
