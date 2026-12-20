@@ -1989,7 +1989,7 @@ if (root) {
       await load(id); if (state.set !== id || !built[id]) return;
       const B = built[id]; B.world.visible = true; rev++; state.yaw = B.S.yaw; state.pitch = B.S.pitch; state.zoom = 1;
       shadow.scale.setScalar(B.rA*2.3); shadow.position.y = B.floor - 2;
-      state.explode = state.from = state.target = 1; state.auto = true; state.lastUser = 0; setExplodeBtn();
+      state.explode = state.from = state.target = 1; state.auto = true; state.lastUser = 0; spunFor = 0; setExplodeBtn();
       if (inView) animateTo(0, 1.9); else state.pending = true;
     }
     setBtns.forEach(b => b.addEventListener('click', () => { if (b.dataset.set !== state.set) show(b.dataset.set); }));
@@ -2054,7 +2054,8 @@ if (root) {
     /* ---- loop: runs only while the viewer is on screen ---- */
     // a frame is drawn only when the camera, the explode amount, the size or a highlight changed since the last one;
     // the idle spin is drawn at 30 fps, which looks the same at its slow speed
-    let visible = false, inView = false, raf = 0, last = 0, W = 0, H = 0, rev = 0, drawnKey = '', drawnAt = 0;
+    let visible = false, inView = false, raf = 0, last = 0, W = 0, H = 0, rev = 0, drawnKey = '', drawnAt = 0, spunFor = 0;
+    const SPIN_FOR = 20;
     const v3 = new THREE.Vector3(), bx = new THREE.Box3();
     function frame(now) {
       raf = visible ? requestAnimationFrame(frame) : 0;
@@ -2077,8 +2078,9 @@ if (root) {
         if (p.follow) p.disp.add(B.parts.find(q => q.id === p.follow).disp);
         p.obj.position.copy(p.home).add(p.disp);
       });
-      const spinning = state.auto && !drag && !pinch && now - state.lastUser > 3500;
-      if (spinning) state.yaw += dt*.22;
+      // the idle spin runs for 20 s in total, easing to a stop over the last 2 s; dragging still turns the model
+      const spinning = state.auto && !drag && !pinch && now - state.lastUser > 3500 && spunFor < SPIN_FOR;
+      if (spinning) { state.yaw += dt*.22*clamp((SPIN_FOR - spunFor)/2, 0, 1); spunFor += dt; }
       const still = `${state.set}|${state.explode}|${state.pitch}|${state.zoom}|${W}x${H}|${rev}`, key = `${still}|${state.yaw}`;
       if (key === drawnKey) return;
       if (spinning && drawnKey.startsWith(still + '|') && now - drawnAt < 32) return;
