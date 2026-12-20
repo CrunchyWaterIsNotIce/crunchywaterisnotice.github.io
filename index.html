@@ -78,8 +78,9 @@ main{overflow-x:clip}
 /* ASCII schematic field behind the page: a dim layer plus a Tea Green copy that shows through a soft spotlight
    following the pointer (and drifting on its own when there is none) */
 .ascii{position:absolute;inset:0;margin:0;overflow:hidden;font:400 13px/16px var(--f-mono);letter-spacing:0;white-space:pre;color:var(--ink);opacity:.12;user-select:none}
-.ascii-hot{color:var(--accent);opacity:.8;--r:240px;-webkit-mask:radial-gradient(closest-side,#000 15%,rgba(0,0,0,.55) 50%,transparent) 0 0/calc(var(--r)*2) calc(var(--r)*2) no-repeat;mask:radial-gradient(closest-side,#000 15%,rgba(0,0,0,.55) 50%,transparent) 0 0/calc(var(--r)*2) calc(var(--r)*2) no-repeat;will-change:mask-position}
-@media (max-width:640px){.ascii{font-size:11px;line-height:14px}.ascii-hot{--r:180px}}
+.spot{position:absolute;left:0;top:0;--r:240px;width:calc(var(--r)*2);height:calc(var(--r)*2);overflow:hidden;-webkit-mask:radial-gradient(closest-side,#000 15%,rgba(0,0,0,.55) 50%,transparent);mask:radial-gradient(closest-side,#000 15%,rgba(0,0,0,.55) 50%,transparent);will-change:transform}
+.ascii-hot{inset:auto;left:0;top:0;width:100vw;height:100vh;color:var(--accent);opacity:.8;will-change:transform}
+@media (max-width:640px){.ascii{font-size:11px;line-height:14px}.spot{--r:180px}}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:var(--r-pill);border:0;cursor:pointer;text-decoration:none;font:600 var(--t-base)/1 var(--f-body);transition:background-color .3s,color .3s,transform .35s var(--ease),box-shadow .35s}
@@ -466,7 +467,7 @@ main{overflow-x:clip}
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 
-<div class="backdrop" aria-hidden="true"><pre class="ascii"></pre><pre class="ascii ascii-hot"></pre></div>
+<div class="backdrop" aria-hidden="true"><pre class="ascii"></pre><div class="spot"><pre class="ascii ascii-hot"></pre></div></div>
 <header class="bar">
   <div class="bar-in">
     <a class="logo" href="#top" aria-label="Lorenzo Viray, back to top"><span class="logo-mark" aria-hidden="true">LV</span><span class="logo-name">Lorenzo Viray</span></a>
@@ -960,8 +961,8 @@ if (ANIM) G.registerPlugin(...[ST, Split].filter(Boolean));
    Parts (an IC, resistors, capacitors, an op-amp, a transistor, waveforms) are scattered over a character grid the
    size of the window, then PCB-style traces run out from their wire ends with 45-degree bends and end in vias. */
 (() => {
-  const base = document.querySelector('.ascii'), hot = document.querySelector('.ascii-hot');
-  if (!base || !hot) return;
+  const base = document.querySelector('.ascii'), hot = document.querySelector('.ascii-hot'), spot = document.querySelector('.spot');
+  if (!base || !hot || !spot) return;
   const MOTIFS = [["   .----v----.", " --|1       8|--", " --|2  U1   7|--", " --|3       6|--", " --|4       5|--", "   '---------' "], ["     R4", " --/\\/\\/\\/--"], ["    C2", " ---| |---"], ["      |", "     _|_", "     ___  C1", "      |"], ["      |", "    -----", "     ---", "      - "], ["       |\\", " ------|-\\", "       |  >------", " ------|+/", "       |/"], ["      //", " ---|>|---"], ["     L1", " ---UUUU---"], ["  +--+  +--+  +--+", "  |  |  |  |  |  |", "--+  +--+  +--+  +--"], ["    _       _", "   / \\     / \\", " _/   \\   /   \\_", "       \\_/"], ["        |", "      |/", " -----|", "      |\\>", "        |"], ["  [o o o o o o]"], [" --|[]|--", "    Y1"], ["  \\|/", "   |", "   |"], [" 0x3F 0xA5"], [" 1011 0010"], ["    D1", " ---|>|---"], ["  +5V", "   |", "   o"], ["      __", " ---o/  o---", "     S1"], [" ---|>o---"], ["       |", "       v", " --/\\/\\/\\/--", "     RV1"], ["  _", " |_|", " |_|"], ["     +   -", " ---| |||---", "     BT1"]];
   let cw = 7.8, lh = 16, builtW = 0, builtH = 0;
   const measure = () => {
@@ -1026,11 +1027,20 @@ if (ANIM) G.registerPlugin(...[ST, Split].filter(Boolean));
 
   // spotlight: follows the pointer with a little lag; drifts in a slow loop when the pointer is away or on touch screens
   let tx = innerWidth * .7, ty = innerHeight * .3, x = tx, y = ty, last = -1e9, raf = 0;
-  const r = () => parseFloat(getComputedStyle(hot).getPropertyValue('--r')) || 240;
+  // the spotlight is a small masked window moved with transforms, and the text inside it moves the opposite way,
+  // so the browser only recomposites layers it already has (no full-screen repaint each frame)
+  let rad = 240;
+  const readR = () => { rad = parseFloat(getComputedStyle(spot).getPropertyValue('--r')) || 240; };
+  readR(); addEventListener('resize', readR);
+  let px = NaN, py = NaN;
   const tick = now => {
     if (now - last > 2500) { const t = now / 1000; tx = innerWidth * (.5 + .36 * Math.sin(t * .13)); ty = innerHeight * (.5 + .34 * Math.sin(t * .21 + 1)); }
     x += (tx - x) * .08; y += (ty - y) * .08;
-    const rad = r(); hot.style.maskPosition = hot.style.webkitMaskPosition = `${x - rad}px ${y - rad}px`;
+    const ox = Math.round((x - rad) * 2) / 2, oy = Math.round((y - rad) * 2) / 2;
+    if (ox !== px || oy !== py) {
+      px = ox; py = oy;
+      spot.style.transform = `translate3d(${ox}px,${oy}px,0)`; hot.style.transform = `translate3d(${-ox}px,${-oy}px,0)`;
+    }
     raf = requestAnimationFrame(tick);
   };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX; ty = e.clientY; last = performance.now(); } }, {passive: true});
@@ -1343,14 +1353,18 @@ function motion(){
   // interest rows drift sideways; scrolling nudges their speed and direction
   const rows = [...document.querySelectorAll('.mq-row')].map(row => {
     const tr = row.querySelector('.mq-track'), one = tr.innerHTML; tr.innerHTML = one + one + one;
-    return {tr, dir:+row.dataset.dir, x:0};
+    return {row, tr, dir:+row.dataset.dir, x:0, w:0, vis:true};
   });
+  const mqMeasure = () => rows.forEach(r => { r.w = r.tr.scrollWidth / 3; });
+  mqMeasure(); const mqRO = new ResizeObserver(mqMeasure); rows.forEach(r => mqRO.observe(r.tr));
+  const mqIO = new IntersectionObserver(es => es.forEach(e => { const r = rows.find(q => q.row === e.target); if (r) r.vis = e.isIntersecting; }));
+  rows.forEach(r => mqIO.observe(r.row));
   let vel = 0, sign = 1, lastY = scrollY;
   G.ticker.add((time, dt) => {
     const v = lenis ? lenis.velocity : scrollY - lastY; lastY = scrollY;
     vel = lerp(vel, v, .1); if (Math.abs(v) > .3) sign = v > 0 ? 1 : -1;
     for (const r of rows) {
-      const w = r.tr.scrollWidth / 3; if (!w) continue;
+      const w = r.w; if (!w || !r.vis) continue;
       r.x -= r.dir * sign * (.032*dt + Math.abs(vel)*.5);
       if (r.x <= -w) r.x += w; if (r.x > 0) r.x -= w;
       r.tr.style.transform = `translate3d(${r.x}px,0,0) skewX(${clamp(-vel*.15, -4, 4)}deg)`;
@@ -1358,8 +1372,10 @@ function motion(){
   });
 
   // pulse
-  let p = buildPulse(), t;
-  new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (p) p.kill(); p = buildPulse(); }, 200); }).observe(document.querySelector('.chain'));
+  let p = buildPulse(), t, chainVis = true;
+  const syncPulse = () => { if (p) chainVis ? p.play() : p.pause(); };
+  new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (p) p.kill(); p = buildPulse(); syncPulse(); }, 200); }).observe(document.querySelector('.chain'));
+  new IntersectionObserver(es => { chainVis = es[0].isIntersecting; syncPulse(); }).observe(document.querySelector('.chain'));
 }
 
 /* ================= Simulation panels ================= */
@@ -1843,12 +1859,12 @@ if (root) {
 
   /* ---- renderer and scene ---- */
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'}); }
+  try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'default'}); }
   catch (e) { loadTxt.textContent = '3D preview needs WebGL, which this browser has turned off.'; loadBar.style.display = 'none'; }
   if (renderer) init();
 
   function init() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); // 1.5 instead of 2 draws ~45% fewer pixels; with antialiasing on the difference is hard to see
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     const scene = new THREE.Scene();
@@ -1949,6 +1965,7 @@ if (root) {
     }
     const TEA = new THREE.Color(0xBFD6B2);
     function paint() {
+      rev++;
       const B = built[state.set]; if (!B) return;
       const on = state.hover || state.sel;
       for (const p of B.parts) {
@@ -1970,9 +1987,9 @@ if (root) {
       labelBox.querySelectorAll('span').forEach(s => s.style.opacity = 0);
       chips(id); state.sel = null; info.textContent = SETS[id].intro;
       await load(id); if (state.set !== id || !built[id]) return;
-      const B = built[id]; B.world.visible = true; state.yaw = B.S.yaw; state.pitch = B.S.pitch; state.zoom = 1;
+      const B = built[id]; B.world.visible = true; rev++; state.yaw = B.S.yaw; state.pitch = B.S.pitch; state.zoom = 1;
       shadow.scale.setScalar(B.rA*2.3); shadow.position.y = B.floor - 2;
-      state.explode = state.from = state.target = 1; state.auto = true; state.lastUser = 0; setExplodeBtn();
+      state.explode = state.from = state.target = 1; state.auto = true; state.lastUser = 0; spunFor = 0; setExplodeBtn();
       if (inView) animateTo(0, 1.9); else state.pending = true;
     }
     setBtns.forEach(b => b.addEventListener('click', () => { if (b.dataset.set !== state.set) show(b.dataset.set); }));
@@ -2035,7 +2052,10 @@ if (root) {
     }
 
     /* ---- loop: runs only while the viewer is on screen ---- */
-    let visible = false, inView = false, raf = 0, last = 0, W = 0, H = 0;
+    // a frame is drawn only when the camera, the explode amount, the size or a highlight changed since the last one;
+    // the idle spin is drawn at 30 fps, which looks the same at its slow speed
+    let visible = false, inView = false, raf = 0, last = 0, W = 0, H = 0, rev = 0, drawnKey = '', drawnAt = 0, spunFor = 0;
+    const SPIN_FOR = 20;
     const v3 = new THREE.Vector3(), bx = new THREE.Box3();
     function frame(now) {
       raf = visible ? requestAnimationFrame(frame) : 0;
@@ -2043,7 +2063,7 @@ if (root) {
       const B = built[state.set];
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (w !== W || h !== H) { W = w; H = h; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
-      if (!B) { draw(); return; }
+      if (!B) { const k = `none|${W}x${H}`; if (k !== drawnKey) { drawnKey = k; draw(); } return; }
       if (state.explode !== state.target) {
         const k = clamp((now - state.t0)/(state.dur*1000), 0, 1); state.explode = state.from + (state.target - state.from)*(B.S.linear ? k : easeIO(k));
         if (k >= 1) state.explode = state.target;
@@ -2058,7 +2078,13 @@ if (root) {
         if (p.follow) p.disp.add(B.parts.find(q => q.id === p.follow).disp);
         p.obj.position.copy(p.home).add(p.disp);
       });
-      if (state.auto && !drag && now - state.lastUser > 3500) state.yaw += dt*.22;
+      // the idle spin runs for 20 s in total, easing to a stop over the last 2 s; dragging still turns the model
+      const spinning = state.auto && !drag && !pinch && now - state.lastUser > 3500 && spunFor < SPIN_FOR;
+      if (spinning) { state.yaw += dt*.22*clamp((SPIN_FOR - spunFor)/2, 0, 1); spunFor += dt; }
+      const still = `${state.set}|${state.explode}|${state.pitch}|${state.zoom}|${W}x${H}|${rev}`, key = `${still}|${state.yaw}`;
+      if (key === drawnKey) return;
+      if (spinning && drawnKey.startsWith(still + '|') && now - drawnAt < 32) return;
+      drawnKey = key; drawnAt = now;
       const r = B.rA + (B.rE - B.rA)*state.explode, vf = THREE.MathUtils.degToRad(camera.fov)/2, hf = Math.atan(Math.tan(vf)*camera.aspect);
       const dist = r/Math.sin(Math.min(vf, hf))*(.82 + .04*state.explode)*state.zoom, el = clamp(state.pitch + .08, -1.48, 1.48);
       camera.position.set(-Math.sin(state.yaw)*Math.cos(el)*dist, Math.sin(el)*dist, Math.cos(state.yaw)*Math.cos(el)*dist);
