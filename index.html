@@ -386,6 +386,9 @@ main{overflow-x:clip}
 .blk-mcu{background:#22272B}
 .keepout{position:absolute;z-index:1;pointer-events:none;border-radius:0 8px 8px 0;background:repeating-linear-gradient(-45deg,rgba(246,248,231,.18) 0 3px,transparent 3px 9px)}
 @container (max-width:520px){.blk small{display:none}}
+.board-3d{margin-bottom:var(--s-6)}
+.board-3d .g-stage{background:radial-gradient(90% 80% at 50% 45%,#3B434A,var(--panel))}
+.board-3d .g-bg{display:none}
 .board-info{margin:var(--s-3) 0 0;min-height:3em;max-width:70ch;font-size:var(--t-sm);line-height:1.5;color:var(--text-2)}
 @media (max-width:1000px){.job-wide{grid-column:1/-1}}
 @media (max-width:640px){.xp-tl{padding-left:28px}.xp-tl::before,.tl-fill{left:6px}.tl-node{left:-28px}.tl-row{grid-template-columns:7.2em minmax(0,1fr);gap:var(--s-2);padding:0 6px}.tl-ticks{margin-left:calc(7.2em + var(--s-2) + 6px);margin-right:6px}.tl-axis{padding-inline:var(--s-2)}}
@@ -903,6 +906,19 @@ main{overflow-x:clip}
           <ul class="tools" aria-label="Tools"><li>KiCad 10</li><li>ESP32-S3</li><li>INA3221</li><li>W5500 Ethernet</li><li>MP1584 buck</li><li>2-layer PCB</li></ul>
         </div>
         <div class="job-wide" data-reveal>
+          <div class="gallery board-3d" data-gallery>
+            <div class="g-stage">
+              <img class="g-bg" src="images/solar-monitor-3d.webp" alt="" aria-hidden="true">
+              <img class="g-img" src="images/solar-monitor-3d.webp" alt="3D render of the rev G solar battery monitor board with its components, seen from an angle">
+              <video class="g-video" playsinline muted loop controls preload="none" hidden></video>
+              <button class="g-zoom" type="button" aria-label="View the Solar Battery Monitor renders full screen"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg></button>
+            </div>
+            <p class="g-cap"><span class="g-count">1 / 2</span><span class="g-text">Rev G in 3D, rendered from the KiCad files with KiCad&#x27;s library models. The ESP32-S3 DevKit plugs into the two long sockets and isn&#x27;t shown, and the Ethernet jack is a plain box because the library has no model for it.</span></p>
+            <div class="g-thumbs" role="group" aria-label="Solar Battery Monitor renders">
+              <button class="g-thumb" type="button" aria-pressed="true" aria-label="Show angled 3D render" data-src="images/solar-monitor-3d.webp" data-alt="3D render of the rev G solar battery monitor board with its components, seen from an angle" data-cap="Rev G in 3D, rendered from the KiCad files with KiCad&#x27;s library models. The ESP32-S3 DevKit plugs into the two long sockets and isn&#x27;t shown, and the Ethernet jack is a plain box because the library has no model for it."><img src="images/solar-monitor-3d.webp" alt="" loading="lazy"></button>
+              <button class="g-thumb" type="button" aria-pressed="false" aria-label="Show top-down 3D render" data-src="images/solar-monitor-3d-top.webp" data-alt="Top-down 3D render of the rev G solar battery monitor board" data-cap="Top view. The J12 and J13 expansion headers are on the left edge, and their 15 series resistors sit between the DevKit sockets."><img src="images/solar-monitor-3d-top.webp" alt="" loading="lazy"></button>
+            </div>
+          </div>
           <figure class="board" id="board" role="group" aria-label="Block diagram of the solar battery monitor board. Pick a block to see what it does.">
             <svg class="board-traces" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
               <path data-a="term" data-b="buck" d="M8 11.5H30"/>
@@ -976,7 +992,7 @@ main{overflow-x:clip}
       <div class="sk"><h3>Languages</h3><ul class="tools"><li class="key">C++ (primary)</li><li class="key">Python</li><li>Verilog HDL</li><li>JavaScript</li><li>Java</li><li>HTML / CSS</li></ul></div>
       <div class="sk"><h3>ML and vision</h3><ul class="tools"><li class="key">PyTorch</li><li class="key">YOLOv5 / v8</li><li class="key">TensorRT</li><li class="key">OpenCV</li><li>CNNs</li><li>Object detection</li><li>Embedded vision</li><li>LPR / ANPR</li><li>NIR imaging</li></ul></div>
       <div class="sk"><h3>Robotics and embedded</h3><ul class="tools"><li class="key">ESP32</li><li class="key">FreeRTOS</li><li class="key">Jetson Nano</li><li class="key">Raspberry Pi</li><li>PID control</li><li>PlatformIO</li></ul></div>
-      <div class="sk"><h3>Hardware and tools</h3><ul class="tools"><li class="key">Verilog / FPGA</li><li class="key">Fusion 360</li><li>Vivado</li><li>CMOS image sensors</li><li>Global-shutter cameras</li><li>VCSEL / IR illumination</li><li>Optical filtering</li><li>Circuit design</li><li>Blender</li><li>Git</li><li>Oscilloscope</li><li>Multimeter</li></ul></div>
+      <div class="sk"><h3>Hardware and tools</h3><ul class="tools"><li class="key">Verilog / FPGA</li><li class="key">Fusion 360</li><li>KiCad</li><li>Vivado</li><li>CMOS image sensors</li><li>Global-shutter cameras</li><li>VCSEL / IR illumination</li><li>Optical filtering</li><li>Circuit design</li><li>Blender</li><li>Git</li><li>Oscilloscope</li><li>Multimeter</li></ul></div>
     </div>
   </section>
 
